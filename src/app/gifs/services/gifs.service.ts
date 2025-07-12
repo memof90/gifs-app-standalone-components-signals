@@ -17,7 +17,7 @@ export class GifService {
 
   loadTrendingGifs() {
     this.http
-      .get<GiphyResponse>(`${environment.serviceUrl}`, {
+      .get<GiphyResponse>(`${environment.serviceUrl}trending/`, {
         params: {
           api_key: environment.apiKey,
           limit: 20,
@@ -29,5 +29,19 @@ export class GifService {
         this.trendingGifsLoading.set(false);
         console.log(gifs);
       });
+  }
+
+  searchGifs(query: string) {
+    this.http.get<GiphyResponse>(`${environment.serviceUrl}search/`, {
+      params: {
+        api_key: environment.apiKey,
+        q: query,
+        limit: 20
+      }
+    })
+    .subscribe((resp) => {
+      const gifs = GiffMapper.mapGiphyItemsToGifArray(resp.data);
+      console.log(resp.data);
+    })
   }
 }
