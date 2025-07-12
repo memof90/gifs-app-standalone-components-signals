@@ -4,6 +4,7 @@ import { environment } from '@environments/environment';
 import type { GiphyResponse } from '../interfaces/giphy.interface';
 import { Gif } from '../interfaces/gif.interface';
 import { GiffMapper } from '../mappers/gif.mapper';
+import { map } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class GifService {
@@ -32,16 +33,18 @@ export class GifService {
   }
 
   searchGifs(query: string) {
-    this.http.get<GiphyResponse>(`${environment.serviceUrl}search/`, {
-      params: {
-        api_key: environment.apiKey,
-        q: query,
-        limit: 20
-      }
-    })
-    .subscribe((resp) => {
-      const gifs = GiffMapper.mapGiphyItemsToGifArray(resp.data);
-      console.log(resp.data);
-    })
+    return this.http
+      .get<GiphyResponse>(`${environment.serviceUrl}search/`, {
+        params: {
+          api_key: environment.apiKey,
+          q: query,
+          limit: 20,
+        },
+      })
+      .pipe(
+        map(({ data }) => data),
+        map((items) => GiffMapper.mapGiphyItemsToGifArray(items))
+        //TODO: History
+      );
   }
 }
